@@ -1,0 +1,23 @@
+Step 1: Populate the Fresh Database
+Let's create a new user to get a fresh JWT.
+
+curl -X POST http://localhost:8080/api/auth/register \
+-H "Content-Type: application/json" \
+-d '{"name":"Alice Redis", "email":"alice.redis@ibm.com", "password":"password123", "role":"RECRUITER"}'
+
+Step 2: Trigger the Redis Cache
+Now, let's hit the createJob endpoint using your new token. Run this command three times in a row (replace YOUR_TOKEN_HERE with the token you just got):
+curl -X POST http://localhost:8080/api/jobs \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhbGljZS5yZWRpc0BpYm0uY29tIiwiaWF0IjoxNzgzMjg0NzM1LCJleHAiOjE3ODMzNzExMzV9.MxcLpf6LaNXEUqamXzCp38bAzOdnCQsLF54wwEl0TJoTJDwGaofxLLf2M6SurSBG" \
+-d '{"title":"Redis Engineer", "description":"Testing distributed caching", "recruiterId": 1}'
+
+
+to check redis(in another terminal use this)
+Step 3: The Magic Trick (Look inside Redis!)
+Here is the ultimate proof. We are going to "hack" into your running Redis container and look at its internal memory to see the cache that Spring Boot saved.
+
+Run this command to execute the Redis Command Line Interface (redis-cli) inside your container:
+
+Bash
+podman exec -it ats-redis-cache redis-cli KEYS '*'

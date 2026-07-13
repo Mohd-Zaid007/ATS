@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # --- THE DATABASE ---
+  postgres-db:
+    image: postgres:latest
+    container_name: ats-postgres-db
+    environment:
+      POSTGRES_USER: ats_user
+      POSTGRES_PASSWORD: ats_pass
+      POSTGRES_DB: ats_db
+    ports:
+      - "5432:5432"
+
+  # --- 2. THE DISTRIBUTED CACHE (NEW!) ---
+  redis-cache:
+    image: redis:alpine
+    container_name: ats-redis-cache
+    ports:
+      - "6379:6379"
+
+  # --- 3. THE SPRING BOOT APP ---
+  ats-api:
+    build: .
+    container_name: ats-spring-boot-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-db
+      - redis-cache
+    environment:
+      # CRITICAL MAGIC: We dynamically override application.properties!
+      # We replace 'localhost' with 'postgres-db' so it connects over the virtual network.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/ats_db
+      # Tell Spring Boot where to find Redis on the virtual network!
+      SPRING_DATA_REDIS_HOST: redis-cache
+      SPRING_DATA_REDIS_PORT: 6379
